@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Recognition Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Gold Glow Animation */
+        @keyframes goldGlow {
+            0%, 100% { box-shadow: 0 0 35px rgba(234, 179, 8, 0.7), 0 0 70px rgba(234, 179, 8, 0.4); }
+            50% { box-shadow: 0 0 60px rgba(234, 179, 8, 1), 0 0 100px rgba(234, 179, 8, 0.7); }
+        }
+
+        /* Floating Crown */
+        @keyframes floatTrophy {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-12px) rotate(8deg) scale(1.1); }
+        }
+
+        /* Countdown Pop */
+        @keyframes countPop {
+            0% { transform: scale(0.2); opacity: 0; }
+            50% { transform: scale(1.3); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        /* Smooth Reveal Entrance */
+        @keyframes revealCard {
+            0% { transform: translateY(50px) scale(0.8); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .gold-glow {
+            animation: goldGlow 2s infinite ease-in-out;
+            border: 4px solid #facc15;
+        }
+
+        .trophy-anim {
+            animation: floatTrophy 2s infinite ease-in-out;
+        }
+
+        .animate-count {
+            animation: countPop 1s ease-in-out infinite;
+        }
+
+        .card-enter {
+            animation: revealCard 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100">
+
+    <audio id="sndFanfare" src="https://cdn.freesound.org/previews/270/270402_5123851-lq.mp3" preload="auto"></audio>
+    <audio id="sndCheer" src="https://cdn.freesound.org/previews/337/337049_3232293-lq.mp3" preload="auto"></audio>
+
+    <header id="mainHeader" class="hidden bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-3 bg-gradient-to-br from-amber-500 to-yellow-600 text-slate-950 rounded-2xl shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-white tracking-wide">Excellence Academy</h1>
+                    <p class="text-xs text-amber-400 font-medium">Student of the Month Ceremony 🏆</p>
+                </div>
+            </div>
+
+            <button onclick="resetToHome()" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i> Change Class
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-grow flex flex-col justify-center items-center w-full">
+
+        <section id="pageClassSelection" class="w-full flex flex-col items-center justify-center min-h-[85vh] text-center">
+            
+            <div class="mb-10 max-w-xl mx-auto">
+                <span class="text-sm font-extrabold text-amber-400 uppercase tracking-widest bg-amber-500/10 border border-amber-500/20 px-6 py-2 rounded-full inline-block mb-4">
+                    Welcome Parents
+                </span>
+                <h1 class="text-3xl md:text-5xl font-black text-white mb-4 leading-tight">
+                    Apne Bachay Ki Class Select Karein
+                </h1>
+                <p class="text-amber-300/90 text-base md:text-lg font-medium">
+                    👇 Neeche Diye Gaye Class Button Par Touch / Click Karein
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-3xl px-2">
+                
+                <button onclick="selectClassAndStart('Class 5')" class="bg-gradient-to-br from-slate-900 to-slate-950 hover:from-amber-500 hover:to-yellow-600 border-4 border-amber-500/40 hover:border-amber-300 p-10 rounded-3xl transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-amber-500/40 text-center flex flex-col items-center justify-center gap-3 cursor-pointer group">
+                    <i class="fa-solid fa-users text-4xl text-amber-400 group-hover:text-slate-950"></i>
+                    <span class="text-3xl font-black text-white group-hover:text-slate-950">CLASS 5</span>
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-slate-900 uppercase tracking-wider">Tap Here →</span>
+                </button>
+
+                <button onclick="selectClassAndStart('Class 6')" class="bg-gradient-to-br from-slate-900 to-slate-950 hover:from-amber-500 hover:to-yellow-600 border-4 border-amber-500/40 hover:border-amber-300 p-10 rounded-3xl transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-amber-500/40 text-center flex flex-col items-center justify-center gap-3 cursor-pointer group">
+                    <i class="fa-solid fa-users text-4xl text-amber-400 group-hover:text-slate-950"></i>
+                    <span class="text-3xl font-black text-white group-hover:text-slate-950">CLASS 6</span>
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-slate-900 uppercase tracking-wider">Tap Here →</span>
+                </button>
+
+                <button onclick="selectClassAndStart('Class 7')" class="bg-gradient-to-br from-slate-900 to-slate-950 hover:from-amber-500 hover:to-yellow-600 border-4 border-amber-500/40 hover:border-amber-300 p-10 rounded-3xl transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-amber-500/40 text-center flex flex-col items-center justify-center gap-3 cursor-pointer group">
+                    <i class="fa-solid fa-users text-4xl text-amber-400 group-hover:text-slate-950"></i>
+                    <span class="text-3xl font-black text-white group-hover:text-slate-950">CLASS 7</span>
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-slate-900 uppercase tracking-wider">Tap Here →</span>
+                </button>
+
+            </div>
+        </section>
+
+        <section id="countdownScreen" class="hidden text-center py-20">
+            <p id="countdownClassTitle" class="text-amber-400 text-lg font-bold uppercase tracking-widest mb-4">Announcing Winners In...</p>
+            <div id="countNum" class="text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-yellow-600 animate-count filter drop-shadow-[0_10px_30px_rgba(234,179,8,0.6)]">
+                3
+            </div>
+        </section>
+
+        <section id="revealScreen" class="hidden w-full max-w-3xl mx-auto py-6">
+            <div id="revealCardContainer"></div>
+        </section>
+
+        <section id="marksheetScreen" class="hidden w-full space-y-10 py-6">
+            <div>
+                <div class="text-center mb-8">
+                    <span class="text-xs font-bold text-amber-400 uppercase tracking-widest bg-amber-500/10 border border-amber-500/20 px-4 py-1.5 rounded-full">Hall of Fame</span>
+                    <h2 id="finalClassTitle" class="text-3xl font-extrabold text-white mt-3">Monthly Top Achievers</h2>
+                    <p class="text-slate-400 text-sm mt-1">Huge congratulations to all position holders!</p>
+                </div>
+
+                <div id="podiumCards" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+                <div class="p-6 border-b border-slate-800 bg-slate-900/50 flex justify-between items-center flex-wrap gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/20">
+                            <i class="fa-solid fa-file-invoice text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-lg text-white">Student Marksheet Report</h3>
+                            <p class="text-xs text-slate-400">Complete performance breakdown</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950/80 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                                <th class="p-5 text-center">Rank</th>
+                                <th class="p-5">Student Name</th>
+                                <th class="p-5 text-center">Marks</th>
+                                <th class="p-5 text-center">Percentage</th>
+                                <th class="p-5 text-center">Grade</th>
+                                <th class="p-5 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marksheetTableBody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer id="mainFooter" class="hidden bg-slate-900/60 border-t border-slate-800/80 py-4 text-center text-xs text-slate-500 mt-auto">
+        <p>© Excellence Academy • Student Recognition Portal</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // ⚠️ PASTE YOUR FIREBASE CONFIG HERE
+        const firebaseConfig = {
+  apiKey: "AIzaSyD8pe1_IzhWzKJNoo1HcSyHpauzt4c1rQQ",
+  authDomain: "student-winner.firebaseapp.com",
+  projectId: "student-winner",
+  storageBucket: "student-winner.firebasestorage.app",
+  messagingSenderId: "297237646499",
+  appId: "1:297237646499:web:c92fdf71470f066c8e8316",
+  measurementId: "G-WNWTC1M0G7"
+};
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let schoolData = {};
+        let activeTimers = [];
+        let audioCtx = null;
+        let selectedClass = "Class 5";
+
+        // Live Realtime listener for dynamic updates from Admin Panel
+        const studentsRef = ref(db, 'students');
+        onValue(studentsRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                schoolData = data;
+                console.log("Live Firebase Data Updated:", schoolData);
+            }
+        });
+
+        function playCountdownBeep(frequency = 750, type = 'sine') {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.25);
+            } catch(e) {
+                console.log("Audio Error:", e);
+            }
+        }
+
+        function playMediaAudio(elementId) {
+            const audio = document.getElementById(elementId);
+            if (audio) {
+                audio.currentTime = 0;
+                audio.play().catch(e => console.log('Audio Error:', e));
+            }
+        }
+
+        function clearAllTimers() {
+            activeTimers.forEach(t => clearTimeout(t));
+            activeTimers = [];
+        }
+
+        window.resetToHome = function() {
+            clearAllTimers();
+            document.getElementById('pageClassSelection').classList.remove('hidden');
+            document.getElementById('mainHeader').classList.add('hidden');
+            document.getElementById('mainFooter').classList.add('hidden');
+            document.getElementById('countdownScreen').classList.add('hidden');
+            document.getElementById('revealScreen').classList.add('hidden');
+            document.getElementById('marksheetScreen').classList.add('hidden');
+        };
+
+        // STEP 1: PARENT SELECTS CLASS -> GO TO PAGE 2
+        window.selectClassAndStart = function(className) {
+            if (!schoolData[className] || schoolData[className].length === 0) {
+                alert("Iss class ka data abhi tak Admin panel se add nahi hua!");
+                return;
+            }
+
+            selectedClass = className;
+            clearAllTimers();
+
+            // Unlock Audio
+            ['sndFanfare', 'sndCheer'].forEach(id => {
+                const a = document.getElementById(id);
+                if (a) {
+                    a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+                }
+            });
+
+            document.getElementById('pageClassSelection').classList.add('hidden');
+            document.getElementById('mainHeader').classList.remove('hidden');
+            document.getElementById('mainFooter').classList.remove('hidden');
+            document.getElementById('countdownScreen').classList.remove('hidden');
+            
+            document.getElementById('countdownClassTitle').innerText = `${selectedClass} - Winner Announcement In...`;
+
+            let count = 3;
+            const countElem = document.getElementById('countNum');
+            
+            countElem.innerText = count;
+            playCountdownBeep(700);
+
+            const interval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countElem.innerText = count;
+                    playCountdownBeep(700);
+                } else {
+                    clearInterval(interval);
+                    playCountdownBeep(1100, 'triangle');
+                    document.getElementById('countdownScreen').classList.add('hidden');
+                    startWinnerReveals();
+                }
+            }, 1000);
+        };
+
+        // STEP 2: REVEAL WINNERS WITH SOUND
+        function startWinnerReveals() {
+            const students = schoolData[selectedClass];
+            const revealScreen = document.getElementById('revealScreen');
+            const revealContainer = document.getElementById('revealCardContainer');
+            
+            revealScreen.classList.remove('hidden');
+
+            // 1st Winner
+            if (students[0]) showSingleWinnerCard(students[0], revealContainer);
+            playMediaAudio('sndFanfare');
+            triggerGrandConfetti();
+
+            // 2nd Winner (After 4.5 seconds)
+            let t1 = setTimeout(() => {
+                if (students[1]) showSingleWinnerCard(students[1], revealContainer);
+                playMediaAudio('sndCheer');
+                
+                // 3rd Winner (After 4.5 seconds)
+                let t2 = setTimeout(() => {
+                    if (students[2]) showSingleWinnerCard(students[2], revealContainer);
+                    playMediaAudio('sndCheer');
+
+                    // Marksheet Display
+                    let t3 = setTimeout(() => {
+                        revealScreen.classList.add('hidden');
+                        showFinalMarksheet(selectedClass);
+                    }, 4500);
+
+                    activeTimers.push(t3);
+                }, 4500);
+
+                activeTimers.push(t2);
+            }, 4500);
+
+            activeTimers.push(t1);
+        }
+
+        function showSingleWinnerCard(student, container) {
+            const isFirst = student.rank === 1;
+            const isSecond = student.rank === 2;
+            
+            let rankColor = isFirst ? 'from-amber-400 via-yellow-500 to-amber-600' : (isSecond ? 'from-slate-300 to-slate-400' : 'from-amber-700 to-amber-800');
+            let borderStyle = isFirst ? 'gold-glow bg-slate-900' : 'bg-slate-900 border-2 border-slate-800';
+
+            container.innerHTML = `
+                <div class="${borderStyle} rounded-3xl p-8 text-center relative shadow-2xl overflow-hidden card-enter">
+                    <div class="inline-block bg-gradient-to-r ${rankColor} text-slate-950 font-black text-sm uppercase tracking-widest px-8 py-2.5 rounded-full mb-6 shadow-xl">
+                        ${isFirst ? '🏆 STUDENT OF THE MONTH - 1ST POSITION' : (isSecond ? '🥈 2ND RUNNER UP' : '🥉 3RD POSITION')}
+                    </div>
+
+                    <div class="relative w-40 h-40 mx-auto mb-6">
+                        <img src="${student.photo}" alt="${student.name}" class="w-full h-full rounded-full object-cover border-4 ${isFirst ? 'border-yellow-400' : 'border-slate-700'} shadow-2xl">
+                        ${isFirst ? `
+                            <div class="absolute -top-4 -right-2 text-yellow-400 text-4xl trophy-anim filter drop-shadow">
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <h3 class="text-3xl md:text-4xl font-extrabold text-white mb-1">${student.name}</h3>
+                    <p class="text-sm text-slate-400 mb-6 font-medium">S/O ${student.fatherName}</p>
+
+                    <div class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800/80 max-w-sm mx-auto flex justify-around items-center">
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase font-semibold">Total Marks</p>
+                            <p class="text-2xl font-black text-white mt-1">${student.marks}</p>
+                        </div>
+                        <div class="h-10 w-px bg-slate-800"></div>
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase font-semibold">Percentage</p>
+                            <p class="text-2xl font-black text-amber-400 mt-1">${student.percentage}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showFinalMarksheet(className) {
+            const students = schoolData[className];
+            const marksheetScreen = document.getElementById('marksheetScreen');
+            const podiumContainer = document.getElementById('podiumCards');
+            const tableBody = document.getElementById('marksheetTableBody');
+
+            document.getElementById('finalClassTitle').innerText = `${className} - Final Results`;
+
+            podiumContainer.innerHTML = '';
+            tableBody.innerHTML = '';
+
+            students.forEach((student) => {
+                const isFirst = student.rank === 1;
+                podiumContainer.innerHTML += `
+                    <div class="${isFirst ? 'gold-glow bg-slate-900' : 'bg-slate-900 border border-slate-800'} rounded-3xl p-6 text-center flex flex-col justify-between relative transition hover:-translate-y-1">
+                        <div>
+                            <span class="inline-block ${isFirst ? 'bg-amber-500 text-slate-950 font-black' : 'bg-slate-800 text-slate-300'} text-xs px-4 py-1.5 rounded-full mb-4">
+                                ${student.badge}
+                            </span>
+                            <img src="${student.photo}" class="w-24 h-24 rounded-full object-cover mx-auto mb-4 border-2 ${isFirst ? 'border-amber-400' : 'border-slate-700'}">
+                            <h4 class="text-xl font-bold text-white">${student.name}</h4>
+                            <p class="text-xs text-slate-400 mb-4">S/O ${student.fatherName}</p>
+                        </div>
+                        
+                        <div class="bg-slate-950/60 rounded-xl p-3 border border-slate-800/80 flex justify-between items-center text-xs">
+                            <span class="text-slate-400">Marks: <strong class="text-slate-200">${student.marks}</strong></span>
+                            <span class="text-amber-400 font-bold bg-amber-500/10 px-2.5 py-1 rounded">${student.percentage}</span>
+                        </div>
+                    </div>
+                `;
+
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="p-5 text-center font-bold ${isFirst ? 'text-amber-400 text-lg' : 'text-slate-400'}">#${student.rank}</td>
+                        <td class="p-5 flex items-center gap-4">
+                            <img src="${student.photo}" class="w-12 h-12 rounded-full object-cover border border-slate-700 shadow">
+                            <div>
+                                <p class="font-bold text-white text-base">${student.name}</p>
+                                <p class="text-xs text-slate-400">S/O ${student.fatherName}</p>
+                            </div>
+                        </td>
+                        <td class="p-5 text-center font-semibold text-slate-200">${student.marks}</td>
+                        <td class="p-5 text-center font-extrabold text-amber-400">${student.percentage}</td>
+                        <td class="p-5 text-center"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold text-xs px-3 py-1 rounded-lg">${student.grade}</span></td>
+                        <td class="p-5 text-right font-medium text-slate-300">${student.badge}</td>
+                    </tr>
+                `;
+            });
+
+            marksheetScreen.classList.remove('hidden');
+            playMediaAudio('sndFanfare');
+            triggerGrandConfetti();
+        }
+
+        function triggerGrandConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 120, spread: 90, origin: { y: 0.6 } });
+            }
+        }
+
+        window.onload = window.resetToHome;
+    </script>
+</body>
+</html>
